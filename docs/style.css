@@ -36,3 +36,6 @@ dialog{border:0;border-radius:24px;padding:26px;width:min(480px,calc(100vw - 32p
 @keyframes toot{0%{stroke-dashoffset:var(--l)}100%{stroke-dashoffset:0}}@media(prefers-reduced-motion:no-preference){.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6) rotate(-4deg)}}}
 @media print{.tabs,.noprint,.top nav{display:none}.band{padding-block:20px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .pied .logo svg path:last-child{stroke:var(--jaune)}
+.av{display:inline-block;margin:2px 0;border-radius:8px;padding:1px 8px;font-size:14px;font-weight:700;color:var(--prune)}.av.oui{background:#c9e59a}.av.bof{background:var(--jaune)}.av.non{background:#ffd3dd}
+.prg{margin:16px 0}.prg h3{font-size:16px;margin:16px 0 6px}.prg p{margin:0 0 6px}.fi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:14px 0}.fi dt{font-weight:750}.fi dd{margin:0}
+.villes{display:grid;gap:0}.villes details{padding:14px 0}.villes summary{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:baseline}.villes summary b{font-size:19px}.villes summary span:last-child{margin-left:auto}
