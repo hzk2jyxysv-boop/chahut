@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hzk2jyxysv-boop.github.io/chahut/sitemap.xml
