@@ -1,5 +1,5 @@
-import {rpc,esc,de,euros,cents,jour,jours,soldes,virements,scoreDate,meilleure,ics,mes,partager,copier,wa,SHOP,VARIANT,track} from './lib.js?v=1798570906';
-import {questions,missions,idees,remplir,TYPES} from './banque.js?v=1798570906';
+import {rpc,esc,de,euros,cents,jour,jours,soldes,virements,scoreDate,meilleure,ics,mes,partager,copier,wa,SHOP,VARIANT,track} from './lib.js?v=1798583906';
+import {questions,missions,idees,remplir,TYPES} from './banque.js?v=1798583906';
 const $=s=>document.querySelector(s),base=location.href.replace(/[^/]*$/,'');
 let T=new URLSearchParams(location.hash.slice(1)).get('t'),S=null,tab='fete',wait=false,plan=0;
 const HUE=['#ffc92e','#a9dcf7','#ffa9bd','#c9e59a','#ffb27a','#d9c2f0','#9fe0d0','#f3dca0'];
