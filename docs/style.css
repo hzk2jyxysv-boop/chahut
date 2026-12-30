@@ -49,3 +49,6 @@ dialog{border:0;border-radius:16px;padding:26px;width:min(520px,calc(100vw - 28p
 .mots{columns:2;gap:24px}.mots blockquote{break-inside:avoid;margin:0 0 24px;padding:0 0 24px;border-bottom:1px solid #ffffff40;font-size:19px;overflow-wrap:anywhere;white-space:pre-line}.mots footer{font-weight:600;margin-top:10px;font-size:16px;color:#c9dade}@media(max-width:700px){.mots{columns:1}}
 .bars .ln{display:grid;grid-template-columns:150px minmax(0,1fr) 80px;gap:12px;align-items:center;margin:8px 0}.bars .ln i{display:block;height:16px;border-radius:4px;background:var(--nuit)}.bars .ln span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}@media print{.tabs,.noprint,.top nav{display:none}.band{padding-block:20px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.offres{display:block;width:100%;height:640px;border:1.5px solid var(--trait);border-radius:var(--r)}.li.vol{align-items:center}.li.vol .note{font-weight:400}#voy[hidden]{display:none}
+a.lien{display:inline-flex;align-items:center;min-height:44px}
