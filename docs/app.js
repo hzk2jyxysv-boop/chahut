@@ -1,6 +1,6 @@
-import {rpc,SB,esc,de,euros,cents,jour,jours,soldes,virements,scoreDate,meilleure,ics,mes,partager,wa,SHOP,VARIANT,track} from './lib.js?v=1798628932';
-import {villes,ville,estime,classer,suggerer,liens,programme,barre,AVIS,ENVIES,STYLES,carte,VIA,DEPARTS} from './villes.js?v=1798628932';
-import {questions,missions,quiDeNous,idees,remplir,TYPES} from './banque.js?v=1798628932';
+import {rpc,SB,esc,de,euros,cents,jour,jours,soldes,virements,scoreDate,meilleure,ics,mes,partager,wa,SHOP,VARIANT,track} from './lib.js?v=1798629162';
+import {villes,ville,estime,classer,suggerer,liens,programme,barre,AVIS,ENVIES,STYLES,carte,VIA,DEPARTS} from './villes.js?v=1798629162';
+import {questions,missions,quiDeNous,idees,remplir,TYPES} from './banque.js?v=1798629162';
 const $=s=>document.querySelector(s),base=location.href.replace(/[^/]*$/,'');
 let T=new URLSearchParams(location.hash.slice(1)).get('t'),S=null,vue='plan',wait=false,plan=0;
 const pp=m=>`<span class="pp" aria-hidden="true">${esc((m?.name||'?')[0].toUpperCase())}</span>`;
@@ -145,7 +145,7 @@ function draw(){const e=S.event,q=S.quiz.phase,live=q==='bet'||q==='reveal',d=e.
  $('#live').innerHTML=live&&vue!=='jeux'?`<div class="alerte">Le quiz a commencé ${go('Rejoindre','jeux','mini')}</div>`:'';
  const suite=sous&&vue!=='jeux'?prochaine():null;
  $('#vue').innerHTML=V[vue]()+(suite&&suite.k!==vue?`<div class="suite apres"><p style="margin:0 0 12px">Ensuite : ${suite.t[0].toLowerCase()+suite.t.slice(1)}.</p><button ${suite.ui?`data-ui="${suite.ui}"`:`data-tab="${suite.k}"`}>${suite.ui?'Partager le lien':'Étape suivante'}</button></div>`:'');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(sous?'plan':vue)));
- if(vue==='destination'){const v=ville(S.dest);if(v)voyage([v.iata]);else voyage([...opt('dest').map(o=>ville(o.slug)),...suggerer({...ctx(),vol:v=>vol(v)?.eur||0,sauf:opt('dest').map(o=>o.slug),votes:Object.fromEntries(opt('envie').map(o=>[o.slug,o.votes.length]))},10).map(x=>x.v)].filter(Boolean).map(v=>v.iata))}else if(vue==='logement'&&S.dest)voyage()}
+ if(vue==='destination'){const v=ville(S.dest);if(v)voyage([v.iata]);else voyage([...opt('dest').map(o=>ville(o.slug)),...suggerer({...ctx(),sauf:opt('dest').map(o=>o.slug),votes:Object.fromEntries(opt('envie').map(o=>[o.slug,o.votes.length]))},20).map(x=>x.v)].filter(Boolean).map(v=>v.iata))}else if(vue==='logement'&&S.dest)voyage()}
 function aller(v,h=true){if(!V[v])v='plan';if(h&&v!==vue)history.pushState({v},'');vue=v;C.tout=false;draw();scrollTo(0,0);boucle()}
 const occupe=()=>{const a=document.activeElement;return a&&$('#vue').contains(a)&&/INPUT|TEXTAREA|SELECT|IFRAME/.test(a.tagName)&&a.type!=='checkbox'||$('#dlg').open||[...document.querySelectorAll('#vue form')].some(f=>[...f.elements].some(x=>x.defaultValue!==undefined&&x.type!=='checkbox'&&x.tagName!=='SELECT'&&x.value!==x.defaultValue))};
 let retard=false;
