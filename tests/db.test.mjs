@@ -31,3 +31,7 @@ test('destinations et logements : vote, choix, droits, cloisonnement',async()=>{
  await no(b.go(x.T[1],'o_program',{steps:[{at:'2027-05-14T18:00',title:'A'}]}),/organise/);s=await b.go(x.token,'o_program',{steps:[{at:'2027-05-14T18:00',title:'Arrivée',place:'Budapest'},{at:'2027-05-14T20:30',title:'Dîner',place:''}]});assert.equal(s.program.length,2);
  s=await b.go(x.T[1],'o_envie',{slug:'fete'});s=await b.go(x.T[2],'o_envie',{slug:'fete'});assert.equal(s.options.find(o=>o.kind==='envie').votes.length,2);s=await b.go(x.T[2],'o_envie',{slug:'fete'});assert.equal(s.options.find(o=>o.kind==='envie').votes.length,1);await no(b.go(x.T[1],'o_envie',{slug:'x'}),/inconnue/);assert.ok(s.tasks.some(t=>t.title==='Comparer les trajets'));
  s=await b.go(x.token,'o_unpick');assert.equal(s.dest,null);s=await b.go(x.T[1],'add_idea',{title:'Bains'});assert.equal(s.options.length,2)});
+
+test('voyage : nombre et ville de départ',async()=>{const b=await base(),c=await b.f('ch_create',{p:{kind:'evg',honoree:'Tom',name:'Karim'}}),j=await b.f('ch_join',{p_code:c.code,p_name:'Nour'}),v=(t,g,d)=>b.f('ch_trajet',{p_token:t,p_gens:g,p_depart:d});
+ let s=await v(c.token,8,'PAR');assert.equal(s.gens,8);assert.equal(s.depart,'PAR');s=await v(c.token,null,'LYS');assert.equal(s.gens,8);assert.equal(s.depart,'LYS');
+ await assert.rejects(v(j.token,5,'PAR'),/organise/);await assert.rejects(v(c.token,1,'PAR'),/entre 2 et 41/);await assert.rejects(v(c.token,8,"P'x"),/départ/);await assert.rejects(v('faux',8,'PAR'),/plus valable/)});
