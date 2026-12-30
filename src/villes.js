@@ -79,3 +79,8 @@ export function programme(v,style='decouverte',d1='',d2=''){const ordre=[style,.
  a(n,'11:00',v.dimanche,v.nom);a(n,'15:00','Départ','')}
  return p.map(x=>({...x,at:d1?`${plus(d1,x.j)}T${x.h}`:null}))}
 const min=s=>s[0].toLowerCase()+s.slice(1);
+// Fourchette de prix dessinée, avec le repère du budget.
+export function barre(e,budget=0){const M=Math.max(700,e.max*1.05,budget*1.1),p=x=>(x/M*100).toFixed(1);return `<div class="four ${budget&&e.min>budget?'non':''}" aria-hidden="true"><i style="left:${p(e.min)}%;width:${p(e.max-e.min)}%"></i>${budget?`<b style="left:${p(budget)}%"></b>`:''}</div>`}
+export const AVIS=['','<span class="av non">Au-dessus du budget</span>','<span class="av bof">Possible en restant économe</span>','<span class="av oui">Dans le budget</span>'];
+// Suggestions : d'abord ce qui tient dans le budget, puis ce qui répond aux envies du groupe, puis le moins cher.
+export function suggerer({votes={},sauf=[],...o}={},n=3){const s=v=>v.envies.reduce((a,k)=>a+(votes[k]||0),0);return classer(o).filter(x=>!sauf.includes(x.v.id)).sort((a,b)=>(b.e.avis>1)-(a.e.avis>1)||s(b.v)-s(a.v)||a.e.min-b.e.min).slice(0,n)}
