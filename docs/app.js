@@ -1,6 +1,6 @@
-import {rpc,SB,esc,de,euros,cents,jour,jours,soldes,virements,scoreDate,meilleure,ics,mes,partager,wa,SHOP,VARIANT,track} from './lib.js?v=1798628544';
-import {villes,ville,estime,classer,suggerer,liens,programme,barre,AVIS,ENVIES,STYLES,carte,VIA,DEPARTS} from './villes.js?v=1798628544';
-import {questions,missions,quiDeNous,idees,remplir,TYPES} from './banque.js?v=1798628544';
+import {rpc,SB,esc,de,euros,cents,jour,jours,soldes,virements,scoreDate,meilleure,ics,mes,partager,wa,SHOP,VARIANT,track} from './lib.js?v=1798628932';
+import {villes,ville,estime,classer,suggerer,liens,programme,barre,AVIS,ENVIES,STYLES,carte,VIA,DEPARTS} from './villes.js?v=1798628932';
+import {questions,missions,quiDeNous,idees,remplir,TYPES} from './banque.js?v=1798628932';
 const $=s=>document.querySelector(s),base=location.href.replace(/[^/]*$/,'');
 let T=new URLSearchParams(location.hash.slice(1)).get('t'),S=null,vue='plan',wait=false,plan=0;
 const pp=m=>`<span class="pp" aria-hidden="true">${esc((m?.name||'?')[0].toUpperCase())}</span>`;
@@ -21,9 +21,9 @@ const paquet=quiDeNous.map(t=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).map(x=>x
 const VOY={cle:'',vols:null,aid:null,vu:new Set,cours:false};
 const dates=()=>{const e=S.event;if(e.day_start)return{d1:e.day_start,d2:e.day_end||e.day_start,ferme:true};const m=meilleure(S.dates,S.members.length);return m?{d1:m.d1,d2:m.d2,ferme:false}:{d1:'',d2:'',ferme:false}};
 async function voyage(codes=[]){const {d1,d2}=dates(),cle=[S.depart,d1,d2,S.gens].join();if(VOY.cle!==cle){VOY.cle=cle;VOY.vols=null;VOY.vu=new Set}
- const l=[...new Set(codes)].filter(c=>c!==S.depart&&!VOY.vu.has(c));if(VOY.cours||VOY.vu.has('*')&&(!l.length||!VOY.vols))return;VOY.cours=true;
- try{const r=await fetch(`${SB}/functions/v1/voyage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:T,d1,d2,villes:l.slice(0,14)})}),j=r.ok?await r.json():null;
-  if(VOY.cle===cle){VOY.vu.add('*');l.forEach(c=>VOY.vu.add(c));if(j){VOY.aid=j.aid;if(j.vols)VOY.vols={...VOY.vols,...j.vols}}}}catch{VOY.vu.add('*')}finally{VOY.cours=false}
+ const l=[...new Set(codes)].filter(c=>c!==S.depart&&!VOY.vu.has(c)).slice(0,14);if(VOY.cours||VOY.vu.has('*')&&(!l.length||!VOY.vols))return;VOY.cours=true;
+ try{const r=await fetch(`${SB}/functions/v1/voyage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:T,d1,d2,villes:l})}),j=r.ok?await r.json():null;
+  if(VOY.cle===cle){VOY.vu.add('*');l.forEach(c=>VOY.vu.add(c));if(j){VOY.aid=j.aid;if(j.vols)VOY.vols={...VOY.vols,...j.vols}}}}catch{['*',...l].forEach(c=>VOY.vu.add(c))}finally{VOY.cours=false}
  if(S&&!occupe())draw()}
 const offres=v=>VOY.vols?.[v.iata]||[],vol=v=>offres(v)[0];
 const DEP=()=>DEPARTS[S.depart];
@@ -36,7 +36,8 @@ const chiffres=(v,o)=>{const e=calc(v,o),b=ctx().budget;return `${barre(e,b)}<p 
 const lien=(u,t,c='lien')=>`<a class="${c}" target="_blank" rel="noopener" href="${esc(u)}">${t}</a>`;
 const L_=v=>{const c=ctx();return liens(v,{d1:c.d1,d2:c.d2,gens:c.gens,maxNuit:c.nuitMax,depart:c.depart})};
 const heure=x=>x.slice(11,16).replace(':',' h '),esca=n=>n?`${n} escale${s_(n)}`:'direct';
-const volListe=v=>{const o=offres(v);return o.length?`<div>${o.map(f=>`<div class="li vol"><div class="g"><b>${f.eur} € <span class="note">par personne, aller-retour</span></b><small>${f.autre?`${jour(f.aller.slice(0,10),f.retour.slice(0,10))}. `:''}Aller ${heure(f.aller)}, ${esca(f.esc)}. Retour ${heure(f.retour)}, ${esca(f.escr)}. ${esc(f.de)} à ${esc(f.a)}, ${esc(f.cie)}.</small></div>${lien(f.url,'Voir','btn b2 mini')}</div>`).join('')}</div><p class="note" style="margin:12px 0">${o[0].autre?'Aucun prix repéré à vos dates : voici les moins chers du même mois, pour une durée proche.':'Prix repérés récemment par d’autres voyageurs.'} Le tarif du jour s’affiche en ouvrant l’offre.</p>`:''};
+const attente=v=>!ctx().d1||!DEP()?'':!VOY.vu.has(v.iata)?'<p class="note" role="status">Recherche des vols en cours…</p>':VOY.vols?'<p class="note">Aucun prix repéré récemment pour ce trajet. Regarde sur Kayak ou Kiwi.</p>':'';
+const volListe=v=>{const o=offres(v);return o.length?`<div>${o.map(f=>`<div class="li vol"><div class="g"><b>${f.eur} € <span class="note">par personne, aller-retour</span></b><small>${f.autre?`${jour(f.aller.slice(0,10),f.retour.slice(0,10))}. `:''}Aller ${heure(f.aller)}, ${esca(f.esc)}. Retour ${heure(f.retour)}, ${esca(f.escr)}. ${esc(f.de)} à ${esc(f.a)}, ${esc(f.cie)}.</small></div>${lien(f.url,'Voir','btn b2 mini')}</div>`).join('')}</div><p class="note" style="margin:12px 0">${o[0].autre?'Aucun prix repéré à vos dates : voici les moins chers du même mois, pour une durée proche.':'Prix repérés récemment par d’autres voyageurs.'} Le tarif du jour s’affiche en ouvrant l’offre.</p>`:attente(v)};
 const depuis=()=>S.me.admin?`<form data-f="trajet"><div class="row bas"><label class="g">Ville de départ<select name="depart" required><option value="">Choisir</option>${Object.entries(DEPARTS).map(([k,l])=>`<option value="${k}" ${S.depart===k?'selected':''}>${l}</option>`).join('')}</select></label><label class="g">Combien serez-vous ?<input name="gens" type="number" min="2" max="41" required value="${S.gens||''}" placeholder="${ctx().gens}"></label></div><button>Enregistrer</button></form>`:`<p class="note" style="margin:0">La personne qui organise doit indiquer la ville de départ et le nombre de personnes.</p>`;
 const progListe=P=>{let j=-1;return `<div class="prg">${P.map(p=>`${p.j!==j?(j=p.j,`<h3>${p.at?new Date(p.at).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):`Jour ${p.j+1}`}</h3>`):''}<p><b>${p.h.replace(':',' h ')}</b><span>${esc(p.t)}</span></p>`).join('')}</div>`};
 const pluriel=(n,m)=>`${n} ${m}${s_(n)}`;
@@ -195,3 +196,5 @@ function perdu(x){clearTimeout(plan);S=null;mes.del(T);$('#tete').innerHTML='<h1
 async function start(){$('.tabs').hidden=false;S=null;try{const s=await rpc('ch_state',{p_token:T||''});recu(s,true);boucle()}catch(x){if(x.hint==='token')perdu(x);else{$('#vue').innerHTML=`<section><p>${esc(x.message)}</p><button onclick="location.reload()">Réessayer</button></section>`}}}
 addEventListener('popstate',e=>{const t=new URLSearchParams(location.hash.slice(1)).get('t');if(t!==T){T=t;vue='plan';return start()}if(S)aller(e.state?.v||'plan',false)});
 if(!T){const l=mes.all();if(l.length===1){T=l[0].t;history.replaceState(null,'','#t='+T);start()}else{$('.tabs').hidden=true;$('#tete').innerHTML='<h1>Mes événements</h1>';$('#vue').innerHTML=`<section>${l.map(f=>`<a class="pas" style="text-decoration:none" href="#t=${esc(f.t)}"><span class="g"><b>${esc(f.n)}</b></span></a>`).join('')||'<p>Aucun événement sur cet appareil.</p>'}<a class="btn b3" style="margin-top:16px" href="creer.html">Organiser</a></section>`}}else start();
+
+addEventListener('hashchange',()=>location.reload());
