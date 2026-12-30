@@ -8,19 +8,24 @@ const PUBLIC:Record<string,string>={STAY22_AID:"chahut",TP_MARKER:"833218"};
 const env=(k:string)=>Deno.env.get(k)??PUBLIC[k]??"";
 const cache=new Map<string,{t:number,v:unknown}>(),DUREE=3*36e5;
 const jm=(d:string)=>d.slice(8,10)+d.slice(5,7);
-async function appel(o:string,d:string,a:string,r:string){
-  const q=new URLSearchParams({origin:o,destination:d,departure_at:a,return_at:r,one_way:"false",direct:"false",sorting:"price",currency:"eur",market:"fr",limit:"3",page:"1",unique:"false"});
-  const x=await fetch(`https://api.travelpayouts.com/aviasales/v3/prices_for_dates?${q}`,{headers:{"X-Access-Token":env("TP_TOKEN")},signal:AbortSignal.timeout(8000)});
+const nuits=(a:string,b:string)=>Math.round((Date.parse(b.slice(0,10))-Date.parse(a.slice(0,10)))/864e5);
+const complet=(f:any)=>Number(f.price)>0&&/^\d{4}-\d\d-\d\d/.test(f.departure_at)&&/^\d{4}-\d\d-\d\d/.test(f.return_at);
+async function appel(o:string,d:string,a:string,r:string,market:string,limit:string,essai=0):Promise<any[]>{
+  try{return await un(o,d,a,r,market,limit)}catch(e){if(essai)throw e;await new Promise(z=>setTimeout(z,700));return appel(o,d,a,r,market,limit,1)}
+}
+async function un(o:string,d:string,a:string,r:string,market:string,limit:string){
+  const q=new URLSearchParams({origin:o,destination:d,departure_at:a,return_at:r,one_way:"false",direct:"false",sorting:"price",currency:"eur",market,limit,page:"1",unique:"false"});
+  const x=await fetch(`https://api.travelpayouts.com/aviasales/v3/prices_for_dates?${q}`,{headers:{"X-Access-Token":env("TP_TOKEN")},signal:AbortSignal.timeout(5000)});
   if(!x.ok)throw new Error(`Travelpayouts ${x.status}`);
   const j=await x.json();return Array.isArray(j.data)?j.data:[];
 }
 async function prix(o:string,d:string,d1:string,d2:string,n:number){
   const k=[o,d,d1,d2].join(),c=cache.get(k);let v:any=c&&Date.now()-c.t<DUREE?c.v:null;
   if(!v){
-    let l=await appel(o,d,d1,d2),autre=false;
-    // Pas de prix repéré à ces dates : on montre un ordre de grandeur du même mois, signalé comme tel.
-    if(!l.length&&d1.slice(0,7)===d2.slice(0,7)){l=await appel(o,d,d1.slice(0,7),d2.slice(0,7));autre=l.length>0}
-    v=l.filter((f:any)=>Number(f.price)>0&&/^\d{4}-\d\d-\d\d/.test(f.departure_at)&&/^\d{4}-\d\d-\d\d/.test(f.return_at)).map((f:any)=>({eur:Math.ceil(Number(f.price)),cie:String(f.airline??"").slice(0,3),de:String(f.origin_airport??o).slice(0,3),a:String(f.destination_airport??d).slice(0,3),aller:String(f.departure_at).slice(0,16),retour:String(f.return_at).slice(0,16),esc:Number(f.transfers??0),escr:Number(f.return_transfers??0),autre}));
+    const n0=nuits(d1,d2);let l=(await appel(o,d,d1,d2,"fr","3")).filter(complet),autre=false;
+    // Pas de prix repéré à ces dates : on montre un ordre de grandeur du même mois pour la même durée à une nuit près, signalé comme tel.
+    for(const m of ["fr","de","gb"])if(!l.length){l=(await appel(o,d,d1.slice(0,7),d2.slice(0,7),m,"1000")).filter(f=>complet(f)&&nuits(f.departure_at,f.return_at)>0&&Math.abs(nuits(f.departure_at,f.return_at)-n0)<=1);autre=l.length>0}
+    v=l.sort((x:any,y:any)=>x.price-y.price).slice(0,3).map((f:any)=>({eur:Math.ceil(Number(f.price)),cie:String(f.airline??"").slice(0,3),de:String(f.origin_airport??o).slice(0,3),a:String(f.destination_airport??d).slice(0,3),aller:String(f.departure_at).slice(0,16),retour:String(f.return_at).slice(0,16),esc:Number(f.transfers??0),escr:Number(f.return_transfers??0),autre}));
     if(cache.size>2000)cache.clear();cache.set(k,{t:Date.now(),v});
   }
   const m=env("TP_MARKER");
