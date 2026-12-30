@@ -1,9 +1,11 @@
 // Prix de vols (Travelpayouts Data API) et identifiant de la carte des logements (Stay22).
-// Secrets à définir dans Supabase : TP_TOKEN, TP_MARKER, STAY22_AID. Sans eux, l'application garde ses recherches préremplies.
+// Secret à définir dans Supabase : TP_TOKEN. Sans lui, l'application garde les recherches de vols préremplies.
+// Les identifiants d'affilié sont publics : ils figurent dans l'adresse des liens.
 const SITE="https://hzk2jyxysv-boop.github.io";
 const H={"Content-Type":"application/json","Access-Control-Allow-Origin":SITE,"Access-Control-Allow-Headers":"content-type,apikey","Access-Control-Allow-Methods":"POST,OPTIONS","Vary":"Origin"};
 const json=(o:unknown,s=200)=>new Response(JSON.stringify(o),{status:s,headers:H});
-const env=(k:string)=>Deno.env.get(k)??"";
+const PUBLIC:Record<string,string>={STAY22_AID:"chahut",TP_MARKER:"833218"};
+const env=(k:string)=>Deno.env.get(k)??PUBLIC[k]??"";
 const cache=new Map<string,{t:number,v:unknown}>(),DUREE=3*36e5;
 const jm=(d:string)=>d.slice(8,10)+d.slice(5,7);
 async function appel(o:string,d:string,a:string,r:string){
